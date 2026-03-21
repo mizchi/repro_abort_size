@@ -1,0 +1,9 @@
+options(
+  link: {
+    "js": {
+      "exports": ["get_value"],
+      "format": "esm",
+    },
+  },
+  "supported-targets": "js",
+)
