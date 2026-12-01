@@ -1,6 +1,6 @@
 name = "mizchi/repro_abort_size"
 
-version = "0.1.0"
+version = "0.1.1"
 
 source = "src"
 
