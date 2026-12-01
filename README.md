@@ -1,8 +1,8 @@
-# JS bundle bloat: `abort()` pulls ~4.8KB of dead code via SourceLoc formatting
+# JS bundle size comparison for `abort()` and `panic()`
 
-## Problem
+## Original report
 
-A single `abort("msg")` call in MoonBit code compiled to JS (`--release`) pulls in **~4.8KB minified** dead code. This is because abort formats source locations at runtime, which transitively requires:
+A single `abort("msg")` call in MoonBit code compiled to JS (`--release`) pulled in **~4.8KB minified** dead code on the original compiler. Formatting source locations at runtime pulled in these dependencies:
 
 ```
 abort("msg")
@@ -41,6 +41,10 @@ match box.value {
 
 ## Results
 
+MoonBit 1.0 RC1 and esbuild 0.28.2 produce 173 bytes for `abort()` and 140 bytes for `panic()` after minification. The difference is 33 bytes.
+
+The original compiler produced the following results.
+
 ```
 === Minified (esbuild --bundle --minify) ===
   abort: 4,897 bytes
@@ -58,7 +62,7 @@ match box.value {
 - `Int.to_string`, `Compare.op_ge/le`
 - abort wrapper functions x 4
 
-## Real-world impact
+## Impact on the original compiler
 
 In [mizchi/luna](https://github.com/mizchi/luna.mbt) (reactive UI library), a single `abort()` in the signals package caused:
 - `signals-only` bundle: 5,915 → 11,175 bytes (+89%)
@@ -66,7 +70,7 @@ In [mizchi/luna](https://github.com/mizchi/luna.mbt) (reactive UI library), a si
 
 We work around this with a post-processing script that replaces `return abort(...)` with `return $panic()` in the compiled JS, but this is fragile (the mangled function names change across compiler versions).
 
-## Also affects moonbitlang/core itself
+## Original moonbitlang/core call sites
 
 `moonbitlang/core` uses `abort()` in:
 - `StringView` bounds check (`stringview.mbt:399`)
